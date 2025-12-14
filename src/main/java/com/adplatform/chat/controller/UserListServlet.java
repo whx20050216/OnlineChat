@@ -16,11 +16,8 @@ public class UserListServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        if (session == null) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
+        // ✅ 使用getSession()确保获取Session
+        HttpSession session = request.getSession();
 
         UserService userService = (UserService) getServletContext().getAttribute("userService");
         List<User> users = userService.getOnlineUsers();

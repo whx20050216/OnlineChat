@@ -1,6 +1,7 @@
 package com.adplatform.chat.util;
 
 import com.adplatform.chat.model.User;
+import com.adplatform.chat.service.MessageService;
 import com.adplatform.chat.service.UserService;
 import jakarta.servlet.ServletContext;
 import java.util.List;
@@ -39,18 +40,16 @@ public class UserTimeoutChecker {
     private void checkTimeout() {
         try {
             UserService userService = (UserService) servletContext.getAttribute("userService");
-            if (userService == null) return;
+            MessageService messageService = (MessageService) servletContext.getAttribute("messageService");
+
+            if (userService == null || messageService == null) return;
 
             List<User> timeoutUsers = userService.checkAndRemoveTimeoutUsers(TIMEOUT);
 
+            // ✅ 为每个超时用户发送系统消息
             for (User user : timeoutUsers) {
-                System.out.println("检测到用户超时: " + user.getUsername());
-                // 手动使session失效（触发UserSessionListener）
-                try {
-                    // 注意：这里无法直接获取HttpSession，由UserService移除后，session超时后会自动触发listener
-                } catch (Exception e) {
-                    System.err.println("处理超时用户时出错: " + e.getMessage());
-                }
+                System.out.println("⏰ 检测到用户超时: " + user.getUsername());
+                messageService.addSystemMessage(user.getUsername() + "离开了聊天室（超时）");
             }
 
             if (!timeoutUsers.isEmpty()) {

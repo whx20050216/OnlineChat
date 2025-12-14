@@ -11,7 +11,6 @@ public class LoginServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        // 转发到登录页面
         request.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(request, response);
     }
 
@@ -25,11 +24,11 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // 存入session
-        HttpSession session = request.getSession();
+        HttpSession session = request.getSession(true);
         session.setAttribute("currentUser", username.trim());
 
-        // 重定向到聊天页面
-        response.sendRedirect(request.getContextPath() + "/chatpage");
+        System.out.println("✅ 用户登录 - SessionId: " + session.getId() + ", Username: " + username.trim());
+
+        request.getRequestDispatcher("/WEB-INF/jsp/chat.jsp").forward(request, response);
     }
 }

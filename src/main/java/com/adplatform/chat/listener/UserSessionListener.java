@@ -26,8 +26,10 @@ public class UserSessionListener implements HttpSessionListener {
             userService.removeUser(sessionId);
         }
 
+        // ✅ 发送离开提示（正常退出或Session失效）
         if (messageService != null && username != null) {
             messageService.addSystemMessage(username + "离开了聊天室");
+            System.out.println("👋 系统消息: " + username + "离开了聊天室（Session销毁）");
         }
 
         System.out.println("Session销毁: " + sessionId);

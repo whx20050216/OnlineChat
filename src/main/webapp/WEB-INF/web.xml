@@ -4,13 +4,16 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
-    <!-- Session超时配置（30分钟兜底） -->
+    <!-- ✅ 确保Session Cookie配置正确 -->
     <session-config>
         <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
     </session-config>
 
     <!-- 欢迎页面 -->
     <welcome-file-list>
-        <welcome-file>login</welcome-file>
+        <welcome-file>/login</welcome-file>
     </welcome-file-list>
 </web-app>

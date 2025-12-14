@@ -18,9 +18,10 @@ public class AuthenticationFilter implements Filter {
 
         String path = httpRequest.getRequestURI().substring(httpRequest.getContextPath().length());
 
-        // 放行路径
+        // 放行路径 - 确保所有需要的接口都能访问
         if (path.startsWith("/login") || path.startsWith("/logout") ||
-                path.startsWith("/heartbeat") || path.startsWith("/static")) {
+                path.startsWith("/heartbeat") || path.startsWith("/chat") ||
+                path.startsWith("/users") || path.startsWith("/static")) {
             chain.doFilter(request, response);
             return;
         }

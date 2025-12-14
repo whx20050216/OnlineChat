@@ -1,6 +1,7 @@
 package com.adplatform.chat.controller;
 
 import com.adplatform.chat.model.Message;
+import com.adplatform.chat.model.User;
 import com.adplatform.chat.service.MessageService;
 import com.adplatform.chat.service.UserService;
 import com.google.gson.Gson;
@@ -16,12 +17,8 @@ public class ChatServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        if (session == null) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
+        // ✅ 使用getSession()确保获取Session
+        HttpSession session = request.getSession();
         String sessionId = session.getId();
         MessageService messageService = (MessageService) getServletContext().getAttribute("messageService");
 
@@ -33,12 +30,8 @@ public class ChatServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        if (session == null) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
-        }
-
+        // ✅ 使用getSession()确保获取Session
+        HttpSession session = request.getSession();
         String sessionId = session.getId();
         String username = (String) session.getAttribute("currentUser");
         String text = request.getParameter("msg");
@@ -52,17 +45,20 @@ public class ChatServlet extends HttpServlet {
         MessageService messageService = (MessageService) getServletContext().getAttribute("messageService");
         UserService userService = (UserService) getServletContext().getAttribute("userService");
 
-        // 确定消息类型
+        // ✅ 如果username为null，从UserService恢复
+        if (username == null) {
+            User existingUser = userService.getUserBySessionId(sessionId);
+            if (existingUser != null) {
+                username = existingUser.getUsername();
+                session.setAttribute("currentUser", username);
+            } else {
+                username = "匿名用户";
+            }
+        }
+
         int type = ("all".equals(receiverId) || receiverId == null) ? Message.TYPE_NORMAL : Message.TYPE_PRIVATE;
 
-        Message message = new Message(
-                sessionId,
-                username,
-                receiverId,
-                text.trim(),
-                type
-        );
-
+        Message message = new Message(sessionId, username, receiverId, text.trim(), type);
         messageService.sendMessage(message);
 
         response.setContentType("application/json;charset=UTF-8");
